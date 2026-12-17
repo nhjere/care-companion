@@ -1,0 +1,28 @@
+# Secrets and local config: never commit these (public repo)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+backend/staticfiles/
+backend/media/
+*.sqlite3
+
+# Node / Vite
+node_modules/
+frontend/dist/
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Never commit real patient data or uploaded discharge documents
+data/private/
