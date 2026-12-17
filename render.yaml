@@ -1,0 +1,26 @@
+# Render Blueprint: New > Blueprint, point it at this repo.
+# Creates a web service from the Dockerfile and a managed Postgres database.
+databases:
+  - name: care-companion-db
+    plan: free
+    databaseName: care_companion
+    user: care_companion
+
+services:
+  - type: web
+    name: care-companion
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: care-companion-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: ANTHROPIC_API_KEY
+        sync: false # set in the Render dashboard

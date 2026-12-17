@@ -1,0 +1,10 @@
+{
+  "name": "Care Companion",
+  "short_name": "Care",
+  "description": "Guided home-care routines for family caregivers after outpatient surgery.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f5f8b",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

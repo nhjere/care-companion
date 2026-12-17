@@ -1,0 +1,8 @@
+Django>=6.1,<6.2
+djangorestframework>=3.18,<4
+django-environ>=0.14,<1
+django-cors-headers>=4.9,<5
+psycopg[binary]>=3.3,<4
+gunicorn>=27,<28
+whitenoise>=6.12,<7
+anthropic  # drafting agent (Claude)
