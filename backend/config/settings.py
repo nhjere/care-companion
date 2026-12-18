@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.education",  # education mode: QR handoff, generic guides, no patient data
     "apps.connected",  # connected mode: enrollments, logs, flags (synthetic data only)
     "apps.drafting",  # Claude drafting agent and evaluation runs
+    "phonenumber_field" # phone number package
 ]
 
 MIDDLEWARE = [
@@ -107,7 +108,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # TODO: custom staff user model (nurse, admin, approver roles) belongs in
 # apps.core. Set AUTH_USER_MODEL before the first real migration if you want one.
-
+AUTH_USER_MODEL = "core.User"
 
 # Internationalization
 
