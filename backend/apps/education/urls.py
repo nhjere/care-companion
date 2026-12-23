@@ -1,6 +1,9 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
+
+from .views import GuideDetailView
 
 app_name = "education"
 
-# TODO: routes for the education API, mounted at /api/education/.
-urlpatterns = []
+urlpatterns = [
+    path("guides/<int:pk>/", GuideDetailView.as_view(), name="guide-detail"),
+]
