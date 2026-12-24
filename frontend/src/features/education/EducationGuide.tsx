@@ -5,7 +5,6 @@ import { useParams } from 'react-router-dom'
 import '@fontsource/atkinson-hyperlegible/400.css'
 import '@fontsource/atkinson-hyperlegible/700.css'
 import { apiGet } from '../../api/client.ts'
-import './EducationGuide.css'
 
 // Matches the JSON from GET /api/education/g/<code>/
 type Step = {
@@ -200,6 +199,51 @@ function useNow() {
   return now
 }
 
+// --- Styles -----------------------------------------------------------------
+// Tailwind classes, using the design system tokens in src/index.css.
+// m-0 on h1, p and ul: there's no Tailwind reset yet, so they still have the
+// browser's default margins.
+// Rule: one class per CSS property on an element. When two classes set the same
+// property (two border colors, say), Tailwind's CSS order decides the winner, not
+// the order in className. States use prefixes instead (has-checked:, disabled:).
+
+// The page: one phone-width column, white, 20px text.
+const PAGE = 'flex flex-col min-h-dvh max-w-[30rem] mx-auto bg-white text-ink font-sans text-cg-body'
+// The area under the bar, on every screen but the error and loading ones.
+const CONTENT = 'flex-1 pt-5 px-6 pb-2'
+// Headings: size is set separately, because long step titles are smaller.
+const TITLE = 'm-0 tracking-[-0.01em]'
+const TITLE_SIZE = 'text-[34px] leading-[38px]'
+// Small grey text: notes and disclaimers.
+const NOTE = 'm-0 mt-3 text-ink-muted text-st-small'
+// A grey line under a choice or question.
+const HINT = 'block m-0 mt-1 text-ink-muted text-st-body font-normal'
+// Underlined teal text button, e.g. "Warning signs".
+const LINK = 'min-h-12 p-0 border-0 bg-transparent text-primary text-[17px] font-bold underline cursor-pointer focus-ring'
+
+// The emergency bar's two links (colors are set on each). White focus ring: the bar is dark.
+const BAR_LINK =
+  'flex-auto flex flex-col items-center justify-center min-h-11 border rounded-sm ' +
+  'text-[17px] font-bold no-underline focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2'
+
+// A big tappable row with a radio or checkbox in it. The whole row shows the focus ring.
+const CHOICE =
+  'flex items-center gap-4 min-h-16 py-2.5 px-4 border-2 border-line-strong rounded-lg font-bold cursor-pointer ' +
+  'has-focus-visible:outline-3 has-focus-visible:outline-focus has-focus-visible:outline-offset-3'
+const CHOICE_INPUT = 'flex-none size-[30px] m-0 focus-ring'
+// A question: a fieldset with the browser's border, padding and margins removed.
+const QUESTION = 'mt-7 mx-0 mb-0 p-0 border-0 min-w-0'
+
+// The bottom row, pinned to the bottom of the screen, and its buttons.
+const ACTIONS = 'sticky bottom-0 px-6 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] bg-white'
+const NAV = 'flex gap-3'
+const NAV_BUTTON = 'min-h-16 border-2 border-primary rounded-lg cursor-pointer focus-ring'
+const PRIMARY_BUTTON = `${NAV_BUTTON} flex-1 bg-primary text-white text-[22px] font-bold`
+const SECONDARY_BUTTON = `${NAV_BUTTON} flex-1 bg-white text-primary text-cg-body font-bold`
+const BACK_BUTTON =
+  `${NAV_BUTTON} flex-none grid place-items-center w-16 p-0 bg-white text-primary ` +
+  'disabled:border-line disabled:text-line-strong disabled:cursor-default'
+
 // --- Emergency bar ----------------------------------------------------------
 
 // Spec C6: 911 and the center's contact on every screen, loading and errors included.
@@ -218,23 +262,24 @@ function EmergencyBar({
   const closed = status !== null && !status.open
   return (
     <>
-      <div className="cg-bar" role="region" aria-label="Emergency contacts">
-        <a className="cg-bar-911" href="tel:911">
+      <div className="sticky top-0 z-2 flex gap-2 px-3 py-2 bg-ink" role="region" aria-label="Emergency contacts">
+        <a className={`${BAR_LINK} border-critical bg-critical text-white`} href="tel:911">
           Emergency? Call 911
         </a>
         {site && (
           <a
-            className={highlightCenter ? 'cg-bar-center highlight' : 'cg-bar-center'}
+            // Turns white when a "call the center" sign is ticked, so it stands out on the dark bar.
+            className={`${BAR_LINK} ${highlightCenter ? 'border-white bg-white text-ink' : 'border-[#b3c0bc] text-white'}`}
             href={`tel:${site.callback_number}`}
             aria-label={`Call the center${closed ? ' (closed now)' : ''}: ${site.name}, ${formatPhone(site.callback_number)}`}
           >
             Call the center
-            {closed && <span className="cg-bar-closed">Closed now</span>}
+            {closed && <span className="text-[14px] leading-[18px] font-normal">Closed now</span>}
           </a>
         )}
       </div>
       {site && closed && (
-        <p className="cg-hours">
+        <p className="m-0 px-6 py-2.5 bg-warning-soft border-b border-line text-st-body">
           <strong>The center is closed{status.nextOpen ? ` until ${status.nextOpen}` : ''}.</strong>{' '}
           {site.after_hours_text}
         </p>
@@ -282,20 +327,20 @@ export default function EducationGuide() {
 
   if (error) {
     return (
-      <article className="cg">
+      <article className={PAGE}>
         <EmergencyBar />
-        <div className="cg-message">
-          <h1>Guide not found</h1>
-          <p>Check the link or scan the QR code again. ({error})</p>
+        <div className="py-12 px-6 text-center">
+          <h1 className="m-0">Guide not found</h1>
+          <p className="m-0">Check the link or scan the QR code again. ({error})</p>
         </div>
       </article>
     )
   }
   if (!guide) {
     return (
-      <article className="cg">
+      <article className={PAGE}>
         <EmergencyBar />
-        <p className="cg-message">Loading your guide…</p>
+        <p className="m-0 py-12 px-6 text-center">Loading your guide…</p>
       </article>
     )
   }
@@ -319,17 +364,18 @@ export default function EducationGuide() {
 
   if (current === 'today') {
     return (
-      <article className="cg">
+      <article className={PAGE}>
         <EmergencyBar site={site} status={status} />
-        <section className="cg-step cg-today">
-          <h1 className="cg-title">Today's check</h1>
-          <p className="cg-note">Your answers stay on this phone. You can change them any time today.</p>
+        <section className={CONTENT}>
+          <h1 className={`${TITLE} ${TITLE_SIZE}`}>Today's check</h1>
+          <p className={NOTE}>Your answers stay on this phone. You can change them any time today.</p>
 
-          <fieldset className="cg-q">
-            <legend>Did you check the incision today?</legend>
-            <div className="cg-choices">
-              <label className="cg-choice fine">
+          <fieldset className={QUESTION}>
+            <legend className="p-0 text-cg-heading font-bold">Did you check the incision today?</legend>
+            <div className="grid gap-3 mt-3">
+              <label className={`${CHOICE} has-checked:border-success has-checked:bg-success-soft`}>
                 <input
+                  className={`${CHOICE_INPUT} accent-success`}
                   type="radio"
                   name="incision"
                   checked={check.incision === 'fine'}
@@ -337,8 +383,9 @@ export default function EducationGuide() {
                 />
                 <span>Looks fine</span>
               </label>
-              <label className="cg-choice off">
+              <label className={`${CHOICE} has-checked:border-critical has-checked:bg-critical-soft`}>
                 <input
+                  className={`${CHOICE_INPUT} accent-critical`}
                   type="radio"
                   name="incision"
                   checked={check.incision === 'off'}
@@ -351,32 +398,33 @@ export default function EducationGuide() {
               </label>
             </div>
             {check.incision === 'off' && (
-              <p className="cg-hint">Check the warning signs, and call the center if any of them match.</p>
+              <p className={HINT}>Check the warning signs, and call the center if any of them match.</p>
             )}
           </fieldset>
 
-          <fieldset className="cg-q">
-            <legend className="cg-sr-only">Dressing</legend>
-            <label className={check.dressingChanged ? 'cg-ack done' : 'cg-ack'}>
+          <fieldset className={QUESTION}>
+            <legend className="sr-only">Dressing</legend>
+            <label className={`${CHOICE} has-checked:border-success has-checked:bg-success-soft`}>
               <input
+                className={`${CHOICE_INPUT} accent-success`}
                 type="checkbox"
                 checked={check.dressingChanged === true}
                 onChange={(e) => answer({ dressingChanged: e.target.checked })}
               />
               <span>
                 I changed the dressing today
-                <span className="cg-hint">Only if your care team told you to.</span>
+                <span className={HINT}>Only if your care team told you to.</span>
               </span>
             </label>
           </fieldset>
         </section>
 
-        <div className="cg-actions">
-          <div className="cg-nav">
-            <button type="button" className="cg-secondary" onClick={() => setView('warnings')}>
+        <div className={ACTIONS}>
+          <div className={NAV}>
+            <button type="button" className={SECONDARY_BUTTON} onClick={() => setView('warnings')}>
               Warning signs
             </button>
-            <button type="button" className="cg-next" onClick={() => setView('steps')}>
+            <button type="button" className={PRIMARY_BUTTON} onClick={() => setView('steps')}>
               Care steps
             </button>
           </div>
@@ -394,25 +442,36 @@ export default function EducationGuide() {
     const signRow = (w: WarningSign) => {
       const checked = checkedSigns.has(w.id)
       return (
-        <li key={w.id} className={checked ? 'checked' : undefined}>
-          <label className={w.action === 'call_911' ? 'cg-sign emergency' : 'cg-sign'}>
+        <li key={w.id} className={`border-b border-line ${checked ? 'bg-critical-soft' : ''}`}>
+          <label
+            className={`flex items-center gap-4 min-h-14 py-3.5 px-6 cursor-pointer ${
+              w.action === 'call_911' ? 'bg-critical-soft font-bold' : ''
+            }`}
+          >
             <input
+              className="flex-none size-7 m-0 accent-critical focus-ring"
               type="checkbox"
               checked={checked}
               onChange={() => setCheckedSigns((prev) => toggled(prev, w.id))}
             />
             <span>
-              {w.action === 'call_911' && <strong className="cg-sign-911">Call 911 for this</strong>}
+              {w.action === 'call_911' && <strong className="block text-critical text-st-body">Call 911 for this</strong>}
               {w.text}
             </span>
           </label>
           {/* What to do, right under the sign that was ticked. */}
           {checked && w.action === 'call_center' && (
-            <div className="cg-sign-call">
-              <a href={`tel:${site.callback_number}`}>
+            // Indented to line up with the sign's text: 24px padding + 28px box + 16px gap.
+            <div className="grid gap-1 pt-0 pr-6 pb-3.5 pl-[68px]">
+              <a
+                className="inline-flex items-center min-h-11 text-primary text-st-body font-bold focus-ring"
+                href={`tel:${site.callback_number}`}
+              >
                 Call the center about this: {formatPhone(site.callback_number)}
               </a>
-              {centerClosed && site.after_hours_text && <p>{site.after_hours_text}</p>}
+              {centerClosed && site.after_hours_text && (
+                <p className="m-0 text-ink-muted text-st-small">{site.after_hours_text}</p>
+              )}
             </div>
           )}
         </li>
@@ -420,44 +479,53 @@ export default function EducationGuide() {
     }
 
     return (
-      <article className="cg">
+      <article className={PAGE}>
         <EmergencyBar site={site} status={status} highlightCenter={anyCenter && !any911} />
-        <div className="cg-warnings">
-          <header className="cg-warnings-head">
-            <div className="cg-links">
+        <div className="flex-1">
+          <header className="pt-2 px-6 pb-4">
+            <div className="flex flex-wrap gap-x-6">
               {hasToday && (
-                <button type="button" className="cg-link" onClick={() => setView('today')}>
+                <button type="button" className={LINK} onClick={() => setView('today')}>
                   Back to today
                 </button>
               )}
-              <button type="button" className="cg-link" onClick={() => setView('steps')}>
+              <button type="button" className={LINK} onClick={() => setView('steps')}>
                 {hasToday ? 'Care steps' : 'Back to care steps'}
               </button>
             </div>
-            <h1 className="cg-title">Notice any of these today?</h1>
+            <h1 className={`${TITLE} ${TITLE_SIZE}`}>Notice any of these today?</h1>
           </header>
-          <ul className="cg-signs">
+          <ul className="m-0 p-0 list-none">
             {emergencies.map(signRow)}
             {signs.map(signRow)}
           </ul>
-          <footer className="cg-note">
-            <p>{label}</p>
-            {site.after_hours_text && <p>{site.after_hours_text}</p>}
-            <p>{disclaimer ?? "Follow your care team's instructions."}</p>
+          <footer className="grid gap-2 pt-4 px-6 pb-6 text-ink-muted text-st-small">
+            <p className="m-0">{label}</p>
+            {site.after_hours_text && <p className="m-0">{site.after_hours_text}</p>}
+            <p className="m-0">{disclaimer ?? "Follow your care team's instructions."}</p>
           </footer>
         </div>
 
         {/* A ticked 911 sign gets the full red panel. A ticked center sign gets a
             call link under it and lights up "Call the center" in the top bar. */}
         {any911 && (
-          <div className="cg-alert" role="alert">
-            <strong>Call 911 now</strong>
+          // Pinned to the bottom, so it shows wherever the ticked sign is.
+          <div
+            className="sticky bottom-0 flex flex-col pt-4 px-6 pb-[calc(24px+env(safe-area-inset-bottom))] bg-critical text-white text-st-body"
+            role="alert"
+          >
+            <strong className="text-cg-title">Call 911 now</strong>
             <span>This could be an emergency.</span>
-            <a href="tel:911">Call 911</a>
+            <a
+              className="flex items-center justify-center min-h-[60px] mt-3 rounded-lg bg-white text-critical text-[22px] font-bold no-underline focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-3"
+              href="tel:911"
+            >
+              Call 911
+            </a>
           </div>
         )}
         {/* Screen readers still hear it, since the highlight is only visual. */}
-        <p className="cg-sr-only" role="status">
+        <p className="sr-only" role="status">
           {anyCenter && !any911 ? `Call the center: ${formatPhone(site.callback_number)}` : ''}
         </p>
       </article>
@@ -498,57 +566,80 @@ export default function EducationGuide() {
   }
 
   return (
-    <article className="cg">
+    <article className={PAGE}>
       <EmergencyBar site={site} status={status} />
 
-      <div className="cg-swipe" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <div className="cg-picture">
-          {step.image ? <img src={step.image} alt="" /> : <span>Picture of this step goes here</span>}
-          <span className="cg-badge">{label}</span>
+      {/* Picture and instruction: swipe left or right here to change steps. */}
+      <div className="flex-1 flex flex-col touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className="relative flex-none grid place-items-center h-54 bg-primary-soft text-ink-muted text-[17px]">
+          {step.image ? (
+            <img className="absolute inset-0 size-full object-cover" src={step.image} alt="" />
+          ) : (
+            <span>Picture of this step goes here</span>
+          )}
+          <span className="absolute left-4 top-3 px-3 py-1 rounded-full bg-white text-ink text-st-small font-bold">
+            {label}
+          </span>
         </div>
 
-        <section className="cg-step">
+        <section className={CONTENT}>
           {hasToday && (
-            <button type="button" className="cg-link cg-step-top" onClick={() => setView('today')}>
+            <button type="button" className={`${LINK} block -mt-3 mb-1`} onClick={() => setView('today')}>
               Back to today
             </button>
           )}
-          <div className="cg-progress" aria-hidden="true">
+          {/* Step bars. The current one has a dark ring (a white gap, then ink). */}
+          <div className="flex gap-2" aria-hidden="true">
             {steps.map((s, i) => (
-              <span key={s.id} className={i === index ? 'current' : undefined} />
+              <span
+                key={s.id}
+                className={`flex-1 h-1.5 rounded-full bg-line ${
+                  i === index ? 'shadow-[0_0_0_2px_#fff,0_0_0_4px_var(--color-ink)]' : ''
+                }`}
+              />
             ))}
           </div>
           {/* Warning signs link sits here on every step, so the bottom buttons never change shape. */}
-          <div className="cg-step-head">
-            <p className="cg-count" aria-live="polite">
+          <div className="flex justify-between items-center gap-3 mt-1">
+            <p className="m-0 text-ink-muted text-st-body" aria-live="polite">
               Step {index + 1} of {steps.length}
             </p>
-            <button type="button" className="cg-link" onClick={() => setView('warnings')}>
+            <button type="button" className={LINK} onClick={() => setView('warnings')}>
               Warning signs
             </button>
           </div>
           <div aria-live="polite">
-            <h1 className={title.length > 60 ? 'cg-title long' : 'cg-title'}>{title}</h1>
-            {detail && <p className="cg-detail">{detail}</p>}
+            <h1 className={`${TITLE} mt-2 ${title.length > 60 ? 'text-[26px] leading-8' : TITLE_SIZE}`}>{title}</h1>
+            {detail && <p className="m-0 mt-2.5 text-[22px] leading-[30px]">{detail}</p>}
           </div>
-          <p className="cg-note">{disclaimer ?? "Follow your care team's instructions."}</p>
+          <p className={NOTE}>{disclaimer ?? "Follow your care team's instructions."}</p>
         </section>
       </div>
 
-      <div className="cg-actions">
-        <div className="cg-nav">
+      <div className={ACTIONS}>
+        <div className={NAV}>
           <button
             type="button"
-            className="cg-back"
+            className={BACK_BUTTON}
             aria-label={isFirst && hasToday ? 'Back to today' : 'Back one step'}
             disabled={isFirst && !hasToday}
             onClick={goBack}
           >
-            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24">
+            <svg
+              aria-hidden="true"
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
-          <button type="button" className="cg-next" onClick={goNext}>
+          <button type="button" className={PRIMARY_BUTTON} onClick={goNext}>
             {isLast ? (hasToday ? 'Back to today' : 'Check warning signs') : 'Next step'}
           </button>
         </div>
