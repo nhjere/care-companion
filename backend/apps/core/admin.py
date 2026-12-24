@@ -4,8 +4,6 @@ from django.core.exceptions import ValidationError
 
 from .models import Approval, CareTaskTemplate, EventCount, Site, SiteHours, User
 
-from .models import Site, SiteHours, User
-
 
 class SiteHoursInline(admin.TabularInline):
     model = SiteHours

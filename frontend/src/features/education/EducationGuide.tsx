@@ -1,10 +1,12 @@
 // Caregiver guide, education mode. Schedule and logs stay on this phone.
 import { useEffect, useRef, useState } from 'react'
-import type { TouchEvent } from 'react'
+import type { SubmitEvent, TouchEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import '@fontsource/atkinson-hyperlegible/400.css'
 import '@fontsource/atkinson-hyperlegible/700.css'
 import { apiGet } from '../../api/client.ts'
+import { daysBetween, loadDates, saveDates, shortDate } from './checkup.ts'
+import type { CheckupDates } from './checkup.ts'
 
 // Matches the JSON from GET /api/education/g/<code>/
 type Step = {
@@ -231,6 +233,9 @@ const CHOICE =
   'flex items-center gap-4 min-h-16 py-2.5 px-4 border-2 border-line-strong rounded-lg font-bold cursor-pointer ' +
   'has-focus-visible:outline-3 has-focus-visible:outline-focus has-focus-visible:outline-offset-3'
 const CHOICE_INPUT = 'flex-none size-[30px] m-0 focus-ring'
+const DATE_INPUT =
+  'block box-border w-full min-h-16 mt-1 px-4 border-2 border-line-strong rounded-lg bg-white text-ink ' +
+  'font-sans text-cg-body focus-ring'
 // A question: a fieldset with the browser's border, padding and margins removed.
 const QUESTION = 'mt-7 mx-0 mb-0 p-0 border-0 min-w-0'
 
@@ -293,6 +298,111 @@ function EmergencyBar({
 // A sideways swipe at least this long (px) moves one step.
 const SWIPE_MIN = 60
 
+// Asks for the day the patient came home and the day of their check-up, if they have one.
+function CheckupForm({ initial, today, onSave }: {
+  initial: CheckupDates | null
+  today: string
+  onSave: (dates: CheckupDates) => void
+}) {
+  const [home, setHome] = useState(initial?.home ?? '')
+  const [checkup, setCheckup] = useState(initial?.checkup ?? '')
+  const [noCheckup, setNoCheckup] = useState(false)
+  const [error, setError] = useState('')
+
+  // The browser checks `required` and `max` before it submits.
+  const onSubmit = (e: SubmitEvent) => {
+    e.preventDefault()
+    if (!noCheckup && daysBetween(home, checkup) < 1) {
+      setError('The check-up must be after the day you came home.')
+      return
+    }
+    onSave({ home, checkup: noCheckup ? null : checkup })
+  }
+
+  return (
+    <form className="grid gap-3 mt-7" onSubmit={onSubmit}>
+      <h2 className="m-0 text-cg-heading font-bold">Check-up countdown</h2>
+      <label className="font-bold">
+        Which day did you come home?
+        <input
+          className={DATE_INPUT}
+          type="date"
+          required
+          max={today}
+          value={home}
+          onChange={(e) => {
+            setHome(e.target.value)
+            setError('')
+          }}
+        />
+      </label>
+      {!noCheckup && (
+        <label className="font-bold">
+          When is the check-up?
+          <input
+            className={DATE_INPUT}
+            type="date"
+            required
+            value={checkup}
+            onChange={(e) => {
+              setCheckup(e.target.value)
+              setError('')
+            }}
+          />
+        </label>
+      )}
+      <label className={CHOICE}>
+        <input
+          className={`${CHOICE_INPUT} accent-primary`}
+          type="checkbox"
+          checked={noCheckup}
+          onChange={(e) => {
+            setNoCheckup(e.target.checked)
+            setError('')
+          }}
+        />
+        <span>I don't have a check-up date yet</span>
+      </label>
+      {error && (
+        <p className="m-0 text-critical text-st-body font-bold" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className={SECONDARY_BUTTON}>
+        Save dates
+      </button>
+    </form>
+  )
+}
+
+// How far along they are. The day they came home is day 0.
+function Countdown({ dates, today, onChange }: {
+  dates: CheckupDates
+  today: string
+  onChange: () => void
+}) {
+  const { home, checkup } = dates
+  const day = daysBetween(home, today)
+
+  let message: string
+  if (checkup === null) message = `Day ${day} at home`
+  else if (today < checkup) message = `Day ${day} of ${daysBetween(home, checkup)}`
+  else if (today === checkup) message = 'Your check-up is today'
+  else message = `Your check-up was on ${shortDate(checkup)}. Did it move?`
+
+  return (
+    <div className="mt-5 py-3 px-4 rounded-lg bg-primary-soft">
+      <p className="m-0 text-cg-heading font-bold">{message}</p>
+      {checkup === null && (
+        <p className="m-0 mt-1 text-st-body">No check-up date yet. Call the center to ask if you need one.</p>
+      )}
+      <button type="button" className={LINK} onClick={onChange}>
+        {checkup === null ? 'Add check-up date' : 'Change dates'}
+      </button>
+    </div>
+  )
+}
+
 export default function EducationGuide() {
   const { code } = useParams()
   const [guide, setGuide] = useState<Guide | null>(null)
@@ -305,6 +415,8 @@ export default function EducationGuide() {
   // The answers, with the date they belong to. Past midnight the date no longer
   // matches, so the screen reads the new day's (empty) answers instead.
   const [daily, setDaily] = useState(() => ({ date: localDate(), check: loadDaily(code ?? '', localDate()) }))
+  const [checkupDates, setCheckupDates] = useState(() => loadDates(code ?? ''))
+  const [editingDates, setEditingDates] = useState(false)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
@@ -369,6 +481,20 @@ export default function EducationGuide() {
         <section className={CONTENT}>
           <h1 className={`${TITLE} ${TITLE_SIZE}`}>Today's check</h1>
           <p className={NOTE}>Your answers stay on this phone. You can change them any time today.</p>
+
+          {checkupDates && !editingDates ? (
+            <Countdown dates={checkupDates} today={date} onChange={() => setEditingDates(true)} />
+          ) : (
+            <CheckupForm
+              initial={checkupDates}
+              today={date}
+              onSave={(dates) => {
+                saveDates(code ?? '', dates)
+                setCheckupDates(dates)
+                setEditingDates(false)
+              }}
+            />
+          )}
 
           <fieldset className={QUESTION}>
             <legend className="p-0 text-cg-heading font-bold">Did you check the incision today?</legend>

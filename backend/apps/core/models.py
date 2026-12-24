@@ -1,12 +1,12 @@
 from zoneinfo import available_timezones
 
 from django.conf import settings
+from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
-from django.utils import timezone
 from django.db.models import F, Q
+from django.utils import timezone
 from phonenumber_field.modelfields import PhoneNumberField
-from django.contrib.auth.models import AbstractUser
 
 #   - Site (name, callback number, hours, after-hours text)
 #   - StaffUser (name, role: nurse/admin/approver, site)  -- caregivers never log in
@@ -150,7 +150,8 @@ class Approval(models.Model):
     def __str__(self):
         return f"{self.template} approved by {self.approver_name} on {self.approved_at:%Y-%m-%d}"
 
-# Event Count contains amount of times one event (enrollment, guide opened, step_done, log_saved, warning checked) happened, for one guide, on one day
+# Event Count contains amount of times one event (enrollment, guide opened, step_done, 
+# log_saved, warning checked) happened, for one guide, on one day
 class EventCount(models.Model):
     """Anonymous counts: one row per (version, event type, day). Never one row per event."""
 

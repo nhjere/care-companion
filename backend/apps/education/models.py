@@ -6,8 +6,8 @@ from django.db import models
 #   - No per-patient models here by design.
 #   - Possibly: a QR handoff/short-link record that points at an approved template version
 #     (no patient identifiers, no dates tied to a patient).
-
 from apps.core.models import CareTaskTemplate, EventCount
+
 
 def new_code():
     return secrets.token_urlsafe(6)
