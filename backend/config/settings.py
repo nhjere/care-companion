@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.education",  # education mode: QR handoff, generic guides, no patient data
     "apps.connected",  # connected mode: enrollments, logs, flags (synthetic data only)
     "apps.drafting",  # Claude drafting agent and evaluation runs
+    "phonenumber_field" # phone number package
 ]
 
 MIDDLEWARE = [
@@ -107,7 +108,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # TODO: custom staff user model (nurse, admin, approver roles) belongs in
 # apps.core. Set AUTH_USER_MODEL before the first real migration if you want one.
-
+AUTH_USER_MODEL = "core.User"
 
 # Internationalization
 
@@ -176,6 +177,8 @@ SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
 # Frontend: in production the Docker build copies the Vite build here and
 # Django serves it (one service to deploy). In development, use the Vite dev
 # server on :5173, which proxies /api to Django.
+# Where the caregiver page lives; the QR handoff links point here.
+FRONTEND_URL = env.str("FRONTEND_URL", default="http://localhost:5173")
 FRONTEND_DIST_DIR = Path(env.str("FRONTEND_DIST_DIR", default=str(BASE_DIR.parent / "frontend" / "dist")))
 if FRONTEND_DIST_DIR.exists():
     WHITENOISE_ROOT = FRONTEND_DIST_DIR

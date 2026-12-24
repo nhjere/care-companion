@@ -1,7 +1,30 @@
 from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import FileResponse, HttpResponse, JsonResponse
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+
+@api_view(["GET"])
+def me(request):
+    """The logged-in staff user, for the staff screens' header. 403 when logged out."""
+    user = request.user
+    return Response(
+        {
+            "name": user.get_full_name() or user.username,
+            "role": user.get_role_display(),
+            "site": user.site.name if user.site else None,
+        }
+    )
+
+
+@require_GET
+@ensure_csrf_cookie
+def csrf(request):
+    """Sets the csrftoken cookie so the React app can send it on POSTs."""
+    return HttpResponse(status=204)
 
 
 @require_GET

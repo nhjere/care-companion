@@ -1,6 +1,12 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
+
+from .views import GuideByCodeView, GuideDetailView, GuideListView, HandoffCreateView
 
 app_name = "education"
 
-# TODO: routes for the education API, mounted at /api/education/.
-urlpatterns = []
+urlpatterns = [
+    path("guides/", GuideListView.as_view(), name="guide-list"),  # staff
+    path("guides/<int:pk>/", GuideDetailView.as_view(), name="guide-detail"),
+    path("handoffs/", HandoffCreateView.as_view(), name="handoff-create"),  # staff
+    path("g/<str:code>/", GuideByCodeView.as_view(), name="guide-by-code"),  # caregiver
+]
