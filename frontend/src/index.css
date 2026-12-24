@@ -58,39 +58,56 @@
   --text-st-small--line-height: 20px;
   --text-chip: 14px;
   --text-chip--line-height: 20px;
-}
-/* Spacing needs no tokens: Tailwind's steps are 4px each (p-1 = 4px, p-4 = 16px,
-   p-6 = 24px), the same as the design system's --space-1 ... --space-12. */
 
-/* Mobile-first base styles. Large text and high contrast (spec C7, WCAG 2.1 AA basics). */
-:root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 18px;
-  line-height: 1.5;
-  color: #111;
-  background: #fff;
-  --brand: #1f5f8b;
-  --danger: #b00020;
-  --muted: #555;
+  /* One spacing step = 4px, so p-1 = 4px, p-4 = 16px, p-6 = 24px: the design
+     system's --space-1 ... --space-12. Tailwind's default is 0.25rem, which is
+     only 4px when the root font size is 16px, and :root below sets it to 18px. */
+  --spacing: 4px;
 }
 
-* { box-sizing: border-box; }
-
-body { margin: 0; }
-
-.app { min-height: 100dvh; display: flex; flex-direction: column; }
-
-.safety-banner {
-  position: sticky;
-  top: 0;
-  padding: 0.5rem 1rem;
-  background: var(--danger);
-  color: #fff;
-  text-align: center;
+/* The keyboard focus ring every staff and caregiver screen uses (blue, 3px).
+   @utility makes a class of your own: className="focus-ring". Its rule only
+   applies while the element has keyboard focus. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
 }
 
-.app-main { flex: 1; width: 100%; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+/* Mobile-first base styles. Large text and high contrast (spec C7, WCAG 2.1 AA basics).
+   In the base layer, so Tailwind classes (utilities layer) win over them: without it,
+   button { min-height: 44px } would beat a min-h-12 on a button. */
+@layer base {
+  :root {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #111;
+    background: #fff;
+    --brand: #1f5f8b;
+    --danger: #b00020;
+    --muted: #555;
+  }
 
-.muted { color: var(--muted); }
+  * { box-sizing: border-box; }
 
-button { font: inherit; min-height: 44px; } /* touch-friendly targets */
+  body { margin: 0; }
+
+  .app { min-height: 100dvh; display: flex; flex-direction: column; }
+
+  .safety-banner {
+    position: sticky;
+    top: 0;
+    padding: 0.5rem 1rem;
+    background: var(--danger);
+    color: #fff;
+    text-align: center;
+  }
+
+  .app-main { flex: 1; width: 100%; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+
+  .muted { color: var(--muted); }
+
+  button { font: inherit; min-height: 44px; } /* touch-friendly targets */
+}
