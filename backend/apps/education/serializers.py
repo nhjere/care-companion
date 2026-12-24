@@ -25,3 +25,15 @@ class GuideSerializer(serializers.ModelSerializer):
     class Meta:
         model = CareTaskTemplate
         fields = ["id", "title", "task_type", "version", "content", "site"]
+
+
+class GuideSummarySerializer(serializers.ModelSerializer):
+    """Just enough to fill the nurse's guide dropdown."""
+
+    class Meta:
+        model = CareTaskTemplate
+        fields = ["id", "title", "task_type", "version"]
+
+
+class HandOffSerializer(serializers.Serializer):
+    template_id = serializers.IntegerField()

@@ -11,6 +11,7 @@
   --success-soft: #e1f2e6;
   --critical: #b3261e;
   --critical-soft: #fbe3e1;
+  --warning-soft: #fcefdb;
   --focus: #1a5fd0;
  
   display: flex;
@@ -32,13 +33,22 @@
 .cg-bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 8px 12px; background: var(--ink); }
 .cg-bar a {
   flex: 1 1 auto; min-height: 44px;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   border: 1px solid #b3c0bc; border-radius: 6px;
   color: #fff; font-size: 17px; font-weight: 700; text-decoration: none;
 }
 .cg-bar .cg-bar-911 { background: var(--critical); border-color: var(--critical); }
 .cg-bar a:focus-visible { outline-color: #fff; outline-offset: 2px; }
+/* A "call the center" sign is ticked: the button turns white so it stands out on the dark bar. */
+.cg-bar .cg-bar-center.highlight { background: #fff; border-color: #fff; color: var(--ink); }
+/* Center closed: a small second line on the button, and a note under the bar (scrolls away) */
+.cg-bar-closed { font-size: 14px; line-height: 18px; font-weight: 400; }
+.cg .cg-hours { padding: 10px 24px; background: var(--warning-soft); border-bottom: 1px solid var(--line); font-size: 17px; line-height: 24px; }
+.cg-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
  
+/* Picture and instruction: swipe left or right here to change steps */
+.cg-swipe { flex: 1; display: flex; flex-direction: column; touch-action: pan-y; }
+
 /* Picture */
 .cg-picture {
   position: relative; flex: none; height: 216px;
@@ -56,7 +66,6 @@
 .cg-step { flex: 1; padding: 20px 24px 8px; }
 .cg-progress { display: flex; gap: 8px; }
 .cg-progress span { flex: 1; height: 6px; border-radius: 999px; background: var(--line); }
-.cg-progress .done { background: var(--success); }
 .cg-progress .current { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
 .cg .cg-count { margin-top: 12px; color: var(--ink-muted); font-size: 17px; line-height: 24px; }
 .cg .cg-title { margin-top: 8px; font-size: 34px; line-height: 38px; letter-spacing: -0.01em; }
@@ -64,44 +73,76 @@
 .cg .cg-detail { margin-top: 10px; font-size: 22px; line-height: 30px; }
 .cg .cg-note { margin-top: 12px; color: var(--ink-muted); font-size: 15px; line-height: 20px; }
  
-/* Tick, then Back and Next: pinned to the bottom */
+/* Back and Next (or Today's two buttons): pinned to the bottom */
 .cg-actions { position: sticky; bottom: 0; padding: 8px 24px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); }
+/* A big checkbox row; used for "I changed the dressing today" */
 .cg-ack {
   display: flex; align-items: center; gap: 16px;
-  min-height: 64px; padding: 0 16px;
+  min-height: 64px; padding: 10px 16px;
   border: 2px solid #70807b; border-radius: 16px;
   font-weight: 700; cursor: pointer;
 }
 .cg-ack.done { border-color: var(--success); background: var(--success-soft); }
 .cg-ack input { flex: none; width: 30px; height: 30px; margin: 0; accent-color: var(--success); }
  
-.cg-nav { display: flex; gap: 12px; margin-top: 16px; }
+.cg-nav { display: flex; gap: 12px; }
 .cg-nav button { min-height: 64px; border: 2px solid var(--primary); border-radius: 16px; cursor: pointer; }
 .cg-back { flex: none; width: 64px; padding: 0; display: grid; place-items: center; background: #fff; color: var(--primary); }
 .cg-back svg { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .cg-back:disabled { border-color: var(--line); color: #70807b; cursor: default; }
 .cg-next { flex: 1; background: var(--primary); color: #fff; font-size: 22px; font-weight: 700; }
+.cg-secondary { flex: 1; background: #fff; color: var(--primary); font-size: 20px; font-weight: 700; }
  
 .cg-link {
   min-height: 48px; padding: 0; border: 0; background: none;
   color: var(--primary); font-size: 17px; font-weight: 700; text-decoration: underline; cursor: pointer;
 }
-.cg-link.centered { display: block; width: 100%; margin-top: 4px; font-size: 20px; }
+/* "Step X of N" on the left, "Warning signs" on the right, the same on every step */
+.cg-step-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
+.cg-step-head .cg-count { margin-top: 0; }
+/* "Back to today" above the step bars (incision guide only) */
+.cg-step-top { display: block; margin: -12px 0 4px; }
+.cg-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+/* Today: the daily check */
+.cg-today .cg-title { margin-top: 0; }
+.cg-q { margin: 28px 0 0; padding: 0; border: 0; min-width: 0; }
+.cg-q legend { padding: 0; font-size: 24px; line-height: 30px; font-weight: 700; }
+.cg-choices { display: grid; gap: 12px; margin-top: 12px; }
+.cg-choice {
+  display: flex; align-items: center; gap: 16px;
+  min-height: 64px; padding: 10px 16px;
+  border: 2px solid #70807b; border-radius: 16px;
+  font-weight: 700; cursor: pointer;
+}
+.cg-choice input { flex: none; width: 30px; height: 30px; margin: 0; }
+.cg-choice.fine input { accent-color: var(--success); }
+.cg-choice.off input { accent-color: var(--critical); }
+.cg-choice.fine:has(input:checked) { border-color: var(--success); background: var(--success-soft); }
+.cg-choice.off:has(input:checked) { border-color: var(--critical); background: var(--critical-soft); }
+.cg-choice:has(input:focus-visible), .cg-ack:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cg .cg-hint { display: block; margin-top: 4px; color: var(--ink-muted); font-size: 17px; line-height: 24px; font-weight: 400; }
  
 /* Warning signs */
 .cg-warnings { flex: 1; }
 .cg-warnings-head { padding: 8px 24px 16px; }
 .cg-warnings .cg-title { margin-top: 0; }
 .cg-signs { padding: 0; list-style: none; }
+.cg-signs li { border-bottom: 1px solid var(--line); }
+.cg-signs li.checked { background: var(--critical-soft); }
 .cg-sign {
   display: flex; align-items: center; gap: 16px;
   min-height: 56px; padding: 14px 24px;
-  border-bottom: 1px solid var(--line); cursor: pointer;
+  cursor: pointer;
 }
 .cg-sign input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--critical); }
 .cg-sign:has(input:checked), .cg-sign.emergency { background: var(--critical-soft); }
 .cg-sign.emergency { font-weight: 700; }
 .cg-sign-911 { display: block; color: var(--critical); font-size: 17px; line-height: 24px; }
+/* Under a ticked "call the center" sign; lines up with the sign's text (24 + 28 + 16 px) */
+.cg-sign-call { padding: 0 24px 14px 68px; display: grid; gap: 4px; }
+.cg-sign-call a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-size: 17px; font-weight: 700; }
+.cg .cg-sign-call p { color: var(--ink-muted); font-size: 15px; line-height: 20px; }
 .cg-warnings .cg-note { margin: 0; padding: 16px 24px 24px; display: grid; gap: 8px; }
  
 /* Call now: pinned to the bottom, so it shows wherever the ticked sign is */
@@ -119,4 +160,3 @@
   font-size: 22px; font-weight: 700; text-decoration: none;
 }
 .cg-alert a:focus-visible { outline-color: #fff; }
- 

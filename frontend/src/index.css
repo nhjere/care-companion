@@ -1,3 +1,67 @@
+/* Tailwind, loaded in parts while the screens move over from plain CSS.
+   - theme: the design tokens below, as CSS variables.
+   - utilities: classes like bg-primary or p-4, generated only for classes the code uses.
+   Left out for now: preflight, Tailwind's reset (no default margins, h1 at normal
+   weight, unstyled buttons). The current screens rely on browser defaults, so it
+   comes in once they're converted, as: @import "tailwindcss/preflight.css" layer(base);
+   Note: plain CSS outside a layer (all the CSS below and in the screen .css files)
+   beats Tailwind classes, so remove a screen's old rules as you convert it. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Caregiver companion design system (light theme), as Tailwind tokens.
+   --color-primary gives bg-primary, text-primary, border-primary and so on. */
+@theme {
+  --color-surface: #f6f8f7;
+  --color-surface-raised: #ffffff;
+  --color-line: #d3dbd8;
+  --color-line-strong: #70807b; /* input and choice borders; used by the screens, not in the DS file */
+  --color-ink: #16211f;
+  --color-ink-muted: #4a5753;
+  --color-primary: #0b6e69;
+  --color-primary-soft: #def0ee;
+  --color-on-primary: #ffffff;
+  --color-success: #1d6b3a;
+  --color-success-soft: #e1f2e6;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fcefdb;
+  --color-on-warning: #ffffff;
+  --color-critical: #b3261e;
+  --color-critical-soft: #fbe3e1;
+  --color-on-critical: #ffffff;
+  --color-focus: #1a5fd0;
+
+  /* font-sans */
+  --font-sans: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* rounded-sm, rounded-md, rounded-lg (rounded-full for pills is built in) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Type scale. text-cg-title sets size and line height together.
+     cg- is the caregiver scale, st- the staff scale. */
+  --text-cg-title: 28px;
+  --text-cg-title--line-height: 34px;
+  --text-cg-heading: 24px;
+  --text-cg-heading--line-height: 30px;
+  --text-cg-body: 20px;
+  --text-cg-body--line-height: 28px;
+  --text-cg-label: 20px;
+  --text-cg-label--line-height: 26px;
+  --text-st-title: 24px;
+  --text-st-title--line-height: 30px;
+  --text-st-body: 17px;
+  --text-st-body--line-height: 24px;
+  --text-st-small: 15px;
+  --text-st-small--line-height: 20px;
+  --text-chip: 14px;
+  --text-chip--line-height: 20px;
+}
+/* Spacing needs no tokens: Tailwind's steps are 4px each (p-1 = 4px, p-4 = 16px,
+   p-6 = 24px), the same as the design system's --space-1 ... --space-12. */
+
 /* Mobile-first base styles. Large text and high contrast (spec C7, WCAG 2.1 AA basics). */
 :root {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
