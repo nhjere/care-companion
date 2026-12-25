@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import type { TouchEvent } from 'react'
-import type { CenterStatus } from './center.ts'
-import EmergencyBar from './EmergencyBar.tsx'
+import type { CenterStatus } from '../lib/center.ts'
+import EmergencyBar from '../components/EmergencyBar.tsx'
 import {
   ACTIONS, BACK_BUTTON, CONTENT, LINK, NAV, NOTE, PAGE, PRIMARY_BUTTON, STEP_TITLE_SIZE, TITLE,
-} from './styles.ts'
-import type { Guide, Step, View } from './types.ts'
+} from '../styles.ts'
+import type { Guide, Step, View } from '../types.ts'
 
 // A sideways swipe at least this long (px) moves one step.
 const SWIPE_MIN = 60

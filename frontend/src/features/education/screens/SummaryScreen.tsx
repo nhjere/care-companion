@@ -1,9 +1,9 @@
-import type { CenterStatus } from './center.ts'
-import { shortDate } from './checkup.ts'
-import { summaryDays, summaryLine } from './dailyCheck.ts'
-import EmergencyBar from './EmergencyBar.tsx'
-import { CONTENT, LINK, NOTE, PAGE, TITLE, TITLE_SIZE } from './styles.ts'
-import type { Guide, View } from './types.ts'
+import type { CenterStatus } from '../lib/center.ts'
+import { shortDate } from '../lib/checkup.ts'
+import { summaryDays, summaryLine } from '../lib/dailyCheck.ts'
+import EmergencyBar from '../components/EmergencyBar.tsx'
+import { CONTENT, LINK, NOTE, PAGE, TITLE, TITLE_SIZE } from '../styles.ts'
+import type { Guide, View } from '../types.ts'
 
 // Every day's answers since they came home, to show at the check-up.
 export default function SummaryScreen({ code, site, status, home, date, setView }: {

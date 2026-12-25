@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import type { CenterStatus } from './center.ts'
-import { CheckupForm, Countdown } from './CheckupCountdown.tsx'
-import { daysBetween } from './checkup.ts'
-import type { CheckupDates } from './checkup.ts'
-import type { DailyCheck } from './dailyCheck.ts'
-import EmergencyBar from './EmergencyBar.tsx'
+import type { CenterStatus } from '../lib/center.ts'
+import { CheckupForm, Countdown } from '../components/CheckupCountdown.tsx'
+import { daysBetween } from '../lib/checkup.ts'
+import type { CheckupDates } from '../lib/checkup.ts'
+import type { DailyCheck } from '../lib/dailyCheck.ts'
+import EmergencyBar from '../components/EmergencyBar.tsx'
 import {
   ACTIONS, CHOICE, CHOICE_INPUT, CONTENT, HINT, NAV, NOTE, PAGE,
   PRIMARY_BUTTON, QUESTION, ROW, SECONDARY_BUTTON, TITLE, TITLE_SIZE,
-} from './styles.ts'
-import type { Guide, View } from './types.ts'
+} from '../styles.ts'
+import type { Guide, View } from '../types.ts'
 
 // The short daily check, with the check-up countdown above it. Incision guide only.
 export default function TodayScreen({

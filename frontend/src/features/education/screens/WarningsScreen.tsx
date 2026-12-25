@@ -1,9 +1,9 @@
 import type { Dispatch, SetStateAction } from 'react'
-import { formatPhone } from './center.ts'
-import type { CenterStatus } from './center.ts'
-import EmergencyBar from './EmergencyBar.tsx'
-import { LINK, PAGE, TITLE, TITLE_SIZE } from './styles.ts'
-import type { Guide, View, WarningSign } from './types.ts'
+import { formatPhone } from '../lib/center.ts'
+import type { CenterStatus } from '../lib/center.ts'
+import EmergencyBar from '../components/EmergencyBar.tsx'
+import { LINK, PAGE, TITLE, TITLE_SIZE } from '../styles.ts'
+import type { Guide, View, WarningSign } from '../types.ts'
 
 // Returns a copy of the set with the id added, or removed if it was there.
 function toggled(set: Set<string>, id: string) {

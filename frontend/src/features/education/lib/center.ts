@@ -1,6 +1,6 @@
 // The center's phone number and opening hours.
 import { useEffect, useState } from 'react'
-import type { Guide } from './types.ts'
+import type { Guide } from '../types.ts'
 
 // "+13125550142" -> "(312) 555-0142". Leaves other formats as they are.
 export function formatPhone(e164: string) {

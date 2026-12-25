@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { daysBetween, shortDate } from './checkup.ts'
-import type { CheckupDates } from './checkup.ts'
-import { CHOICE, CHOICE_INPUT, LINK, SECONDARY_BUTTON } from './styles.ts'
+import { daysBetween, shortDate } from '../lib/checkup.ts'
+import type { CheckupDates } from '../lib/checkup.ts'
+import { CHOICE, CHOICE_INPUT, LINK, SECONDARY_BUTTON } from '../styles.ts'
 
 const DATE_INPUT =
   'block box-border w-full min-h-16 mt-1 px-4 border border-line-strong rounded-md bg-white text-ink ' +

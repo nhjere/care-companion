@@ -1,6 +1,6 @@
-import { formatPhone } from './center.ts'
-import type { CenterStatus } from './center.ts'
-import type { Guide } from './types.ts'
+import { formatPhone } from '../lib/center.ts'
+import type { CenterStatus } from '../lib/center.ts'
+import type { Guide } from '../types.ts'
 
 // The emergency bar's two links (colors are set on each). White focus ring: the bar is dark.
 const BAR_LINK =
