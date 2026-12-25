@@ -25,7 +25,7 @@ export function loadDates(code: string): CheckupDates | null {
         if (checkup !== null && (!checkup || typeof checkup !== 'string')) return null
         return { home, checkup }
             
-    } catch (err) {
+    } catch {
         return null
     }
 }
@@ -47,4 +47,10 @@ export function saveDates(code: string, dates: CheckupDates): boolean {
 export function shortDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+// The date n days after a "YYYY-MM-DD" date.
+export function addDays(date: string, n: number): string {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10)
 }

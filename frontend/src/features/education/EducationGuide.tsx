@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom'
 import '@fontsource/atkinson-hyperlegible/400.css'
 import '@fontsource/atkinson-hyperlegible/700.css'
 import { apiGet } from '../../api/client.ts'
-import { daysBetween, loadDates, saveDates, shortDate } from './checkup.ts'
+import { addDays, daysBetween, loadDates, saveDates, shortDate } from './checkup.ts'
 import type { CheckupDates } from './checkup.ts'
 
 // Matches the JSON from GET /api/education/g/<code>/
@@ -61,8 +61,8 @@ type Guide = {
 }
 
 // today: the short daily check (incision guide only). steps: one step at a time.
-// warnings: the warning-sign checklist.
-type View = 'today' | 'steps' | 'warnings'
+// warnings: the warning-sign checklist. summary: every day's answers, to show at the check-up.
+type View = 'today' | 'steps' | 'warnings' | 'summary'
 
 // Only this guide asks the daily check questions. Others open on the steps.
 const DAILY_CHECK_TASK = 'incision_care'
@@ -120,6 +120,34 @@ function loadDaily(code: string, date: string): DailyCheck {
   } catch {
     return {}
   }
+}
+
+type SummaryDay = { day: number; date: string; check: DailyCheck }
+
+// Every day from the day they came home (day 0) up to and including today.
+function summaryDays(code: string, home: string, today: string): SummaryDay[] {
+  try {
+    const days: SummaryDay[] = [];
+    for (let i = 0; i <= daysBetween(home, today); i++) {
+      const date = addDays(home, i)
+      days.push({day: i, date, check: loadDaily(code, date)})
+    }
+    return days
+  } catch {
+    return []
+  }
+}
+
+// "Checked 4 of 6 days, looked off on day 3."
+function summaryLine(days: SummaryDay[]): string {
+  const checked = days.filter((d) => d.check.incision !== undefined)
+  const off = days.filter((d) => d.check.incision === 'off')
+
+  const start = `Checked ${checked.length} of ${days.length} ${days.length === 1 ? 'day' : 'days'}`
+  if (off.length === 0) return `${start}.`
+
+  const offDays = off.map((d) => d.day).join(', ')
+  return `${start}, looked off on ${off.length === 1 ? 'day' : 'days'} ${offDays}.`
 }
 
 // On this phone only: the answers are never sent to the server or logged.
@@ -253,8 +281,7 @@ const BACK_BUTTON =
 
 // Spec C6: 911 and the center's contact on every screen, loading and errors included.
 // highlightCenter: a "call the center" warning sign is ticked, so that button stands out.
-// status: when the center is closed, the button says so and a line under the bar
-// says when it opens and what to do after hours.
+// status: when the center is closed, the button says so.
 function EmergencyBar({
   site,
   status = null,
@@ -283,12 +310,6 @@ function EmergencyBar({
           </a>
         )}
       </div>
-      {site && closed && (
-        <p className="m-0 px-6 py-2.5 bg-warning-soft border-b border-line text-st-body">
-          <strong>The center is closed{status.nextOpen ? ` until ${status.nextOpen}` : ''}.</strong>{' '}
-          {site.after_hours_text}
-        </p>
-      )}
     </>
   )
 }
@@ -496,6 +517,21 @@ export default function EducationGuide() {
             />
           )}
 
+          {/* A link at first, then a solid button from 3 days before the check-up. */}
+          {checkupDates && (
+            <button
+              type="button"
+              className={
+                checkupDates.checkup !== null && daysBetween(date, checkupDates.checkup) <= 3
+                  ? `${PRIMARY_BUTTON} w-full mt-5`
+                  : LINK
+              }
+              onClick={() => setView('summary')}
+            >
+              See check-up summary
+            </button>
+          )}
+
           <fieldset className={QUESTION}>
             <legend className="p-0 text-cg-heading font-bold">Did you check the incision today?</legend>
             <div className="grid gap-3 mt-3">
@@ -555,6 +591,36 @@ export default function EducationGuide() {
             </button>
           </div>
         </div>
+      </article>
+    )
+  }
+
+  if (current === 'summary' && checkupDates) {
+    const days = summaryDays(code ?? '', checkupDates.home, date)
+    return (
+      <article className={PAGE}>
+        <EmergencyBar site={site} status={status} />
+        <section className={CONTENT}>
+          <button type="button" className={LINK} onClick={() => setView('today')}>
+            Back to today
+          </button>
+          <h1 className={`${TITLE} ${TITLE_SIZE}`}>Check-up summary</h1>
+          <p className="m-0 mt-3 font-bold">{summaryLine(days)}</p>
+          <p className={NOTE}>Show this page to your nurse or surgeon.</p>
+          <ul className="m-0 mt-5 p-0 list-none">
+            {days.map((d) => (
+              <li key={d.date} className="py-3 border-b border-line">
+                <strong>Day {d.day}</strong> · {shortDate(d.date)}
+                <span className="block">
+                  {d.check.incision === 'fine' && 'Looks fine'}
+                  {d.check.incision === 'off' && 'Something looked off'}
+                  {d.check.incision === undefined && 'Not logged'}
+                </span>
+                {d.check.dressingChanged && <span className="block">Dressing changed</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
       </article>
     )
   }
