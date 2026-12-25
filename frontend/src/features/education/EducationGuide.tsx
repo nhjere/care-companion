@@ -237,42 +237,48 @@ function useNow() {
 // property (two border colors, say), Tailwind's CSS order decides the winner, not
 // the order in className. States use prefixes instead (has-checked:, disabled:).
 
+// Hierarchy: bold is for titles, questions and the main button. Sizes are 28, 20, 17
+// and 15px. Spacing is 12px inside a group and 32px between groups.
+
 // The page: one phone-width column, white, 20px text.
 const PAGE = 'flex flex-col min-h-dvh max-w-[30rem] mx-auto bg-white text-ink font-sans text-cg-body'
 // The area under the bar, on every screen but the error and loading ones.
-const CONTENT = 'flex-1 pt-5 px-6 pb-2'
-// Headings: size is set separately, because long step titles are smaller.
+const CONTENT = 'flex-1 pt-6 px-6 pb-6'
+// Headings: size is set separately, because step titles are larger.
 const TITLE = 'm-0 tracking-[-0.01em]'
-const TITLE_SIZE = 'text-[34px] leading-[38px]'
+const TITLE_SIZE = 'text-cg-title'
+const STEP_TITLE_SIZE = 'text-[34px] leading-[38px]'
 // Small grey text: notes and disclaimers.
 const NOTE = 'm-0 mt-3 text-ink-muted text-st-small'
 // A grey line under a choice or question.
 const HINT = 'block m-0 mt-1 text-ink-muted text-st-body font-normal'
 // Underlined teal text button, e.g. "Warning signs".
-const LINK = 'min-h-12 p-0 border-0 bg-transparent text-primary text-[17px] font-bold underline cursor-pointer focus-ring'
+const LINK = 'min-h-12 p-0 border-0 bg-transparent text-primary text-st-body underline underline-offset-3 cursor-pointer focus-ring'
 
 // The emergency bar's two links (colors are set on each). White focus ring: the bar is dark.
 const BAR_LINK =
-  'flex-auto flex flex-col items-center justify-center min-h-11 border rounded-sm ' +
-  'text-[17px] font-bold no-underline focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2'
+  'flex-auto flex flex-col items-center justify-center min-h-12 border rounded-sm ' +
+  'text-[17px] leading-5 font-bold no-underline focus-visible:outline-3 focus-visible:outline-white focus-visible:outline-offset-2'
 
 // A big tappable row with a radio or checkbox in it. The whole row shows the focus ring.
 const CHOICE =
-  'flex items-center gap-4 min-h-16 py-2.5 px-4 border-2 border-line-strong rounded-lg font-bold cursor-pointer ' +
+  'flex items-center gap-4 min-h-16 py-2.5 px-4 border border-line-strong rounded-md cursor-pointer ' +
   'has-focus-visible:outline-3 has-focus-visible:outline-focus has-focus-visible:outline-offset-3'
-const CHOICE_INPUT = 'flex-none size-[30px] m-0 focus-ring'
+const CHOICE_INPUT = 'flex-none size-6 m-0 focus-ring'
+// A full-width row between thin lines, with no box around it.
+const ROW = 'flex gap-4 w-full min-h-16 py-4 cursor-pointer'
 const DATE_INPUT =
-  'block box-border w-full min-h-16 mt-1 px-4 border-2 border-line-strong rounded-lg bg-white text-ink ' +
+  'block box-border w-full min-h-16 mt-1 px-4 border border-line-strong rounded-md bg-white text-ink ' +
   'font-sans text-cg-body focus-ring'
 // A question: a fieldset with the browser's border, padding and margins removed.
-const QUESTION = 'mt-7 mx-0 mb-0 p-0 border-0 min-w-0'
+const QUESTION = 'mt-8 mx-0 mb-0 p-0 border-0 min-w-0'
 
 // The bottom row, pinned to the bottom of the screen, and its buttons.
-const ACTIONS = 'sticky bottom-0 px-6 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] bg-white'
+const ACTIONS = 'sticky bottom-0 px-6 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] bg-white border-t border-line'
 const NAV = 'flex gap-3'
-const NAV_BUTTON = 'min-h-16 border-2 border-primary rounded-lg cursor-pointer focus-ring'
-const PRIMARY_BUTTON = `${NAV_BUTTON} flex-1 bg-primary text-white text-[22px] font-bold`
-const SECONDARY_BUTTON = `${NAV_BUTTON} flex-1 bg-white text-primary text-cg-body font-bold`
+const NAV_BUTTON = 'min-h-14 border border-primary rounded-md cursor-pointer focus-ring'
+const PRIMARY_BUTTON = `${NAV_BUTTON} flex-1 bg-primary text-white text-cg-body font-bold`
+const SECONDARY_BUTTON = `${NAV_BUTTON} flex-1 bg-white text-primary text-cg-body`
 const BACK_BUTTON =
   `${NAV_BUTTON} flex-none grid place-items-center w-16 p-0 bg-white text-primary ` +
   'disabled:border-line disabled:text-line-strong disabled:cursor-default'
@@ -293,24 +299,22 @@ function EmergencyBar({
 }) {
   const closed = status !== null && !status.open
   return (
-    <>
-      <div className="sticky top-0 z-2 flex gap-2 px-3 py-2 bg-ink" role="region" aria-label="Emergency contacts">
-        <a className={`${BAR_LINK} border-critical bg-critical text-white`} href="tel:911">
-          Emergency? Call 911
+    <div className="sticky top-0 z-2 flex gap-2 px-3 py-2 bg-ink" role="region" aria-label="Emergency contacts">
+      <a className={`${BAR_LINK} border-critical bg-critical text-white`} href="tel:911">
+        Emergency? Call 911
+      </a>
+      {site && (
+        <a
+          // Turns white when a "call the center" sign is ticked, so it stands out on the dark bar.
+          className={`${BAR_LINK} ${highlightCenter ? 'border-white bg-white text-ink' : 'border-[#b3c0bc] text-white'}`}
+          href={`tel:${site.callback_number}`}
+          aria-label={`Call the center${closed ? ' (closed now)' : ''}: ${site.name}, ${formatPhone(site.callback_number)}`}
+        >
+          Call the center
+          {closed && <span className="text-[15px] leading-[18px] font-normal">Closed now</span>}
         </a>
-        {site && (
-          <a
-            // Turns white when a "call the center" sign is ticked, so it stands out on the dark bar.
-            className={`${BAR_LINK} ${highlightCenter ? 'border-white bg-white text-ink' : 'border-[#b3c0bc] text-white'}`}
-            href={`tel:${site.callback_number}`}
-            aria-label={`Call the center${closed ? ' (closed now)' : ''}: ${site.name}, ${formatPhone(site.callback_number)}`}
-          >
-            Call the center
-            {closed && <span className="text-[14px] leading-[18px] font-normal">Closed now</span>}
-          </a>
-        )}
-      </div>
-    </>
+      )}
+    </div>
   )
 }
 
@@ -341,9 +345,9 @@ function CheckupForm({ initial, today, onSave }: {
   }
 
   return (
-    <form className="grid gap-3 mt-7" onSubmit={onSubmit}>
-      <h2 className="m-0 text-cg-heading font-bold">Check-up countdown</h2>
-      <label className="font-bold">
+    <form className="grid gap-3 mt-8" onSubmit={onSubmit}>
+      <h2 className="m-0 text-cg-body font-bold">Check-up countdown</h2>
+      <label>
         Which day did you come home?
         <input
           className={DATE_INPUT}
@@ -358,7 +362,7 @@ function CheckupForm({ initial, today, onSave }: {
         />
       </label>
       {!noCheckup && (
-        <label className="font-bold">
+        <label>
           When is the check-up?
           <input
             className={DATE_INPUT}
@@ -407,19 +411,27 @@ function Countdown({ dates, today, onChange }: {
 
   let message: string
   if (checkup === null) message = `Day ${day} at home`
-  else if (today < checkup) message = `Day ${day} of ${daysBetween(home, checkup)}`
+  else if (today < checkup) message = `Day ${day} of ${daysBetween(home, checkup)} · Check-up ${shortDate(checkup)}`
   else if (today === checkup) message = 'Your check-up is today'
   else message = `Your check-up was on ${shortDate(checkup)}. Did it move?`
 
   return (
-    <div className="mt-5 py-3 px-4 rounded-lg bg-primary-soft">
-      <p className="m-0 text-cg-heading font-bold">{message}</p>
+    <div className="mt-3 text-st-body">
+      <div className="flex items-center justify-between gap-4">
+        <p className="m-0">{message}</p>
+        {/* -my-3: keeps the 48px tap area without adding space around the line. */}
+        <button
+          type="button"
+          className={`${LINK} flex-none -my-3`}
+          aria-label={checkup === null ? 'Add date of check-up' : 'Change dates'}
+          onClick={onChange}
+        >
+          {checkup === null ? 'Add date' : 'Change'}
+        </button>
+      </div>
       {checkup === null && (
-        <p className="m-0 mt-1 text-st-body">No check-up date yet. Call the center to ask if you need one.</p>
+        <p className="m-0 mt-1 text-ink-muted">No check-up date yet. Call the center to ask if you need one.</p>
       )}
-      <button type="button" className={LINK} onClick={onChange}>
-        {checkup === null ? 'Add check-up date' : 'Change dates'}
-      </button>
     </div>
   )
 }
@@ -496,13 +508,13 @@ export default function EducationGuide() {
   }
 
   if (current === 'today') {
+    const checkup = checkupDates?.checkup ?? null
+    const checkupSoon = checkup !== null && daysBetween(date, checkup) <= 3
     return (
       <article className={PAGE}>
         <EmergencyBar site={site} status={status} />
         <section className={CONTENT}>
           <h1 className={`${TITLE} ${TITLE_SIZE}`}>Today's check</h1>
-          <p className={NOTE}>Your answers stay on this phone. You can change them any time today.</p>
-
           {checkupDates && !editingDates ? (
             <Countdown dates={checkupDates} today={date} onChange={() => setEditingDates(true)} />
           ) : (
@@ -517,23 +529,8 @@ export default function EducationGuide() {
             />
           )}
 
-          {/* A link at first, then a solid button from 3 days before the check-up. */}
-          {checkupDates && (
-            <button
-              type="button"
-              className={
-                checkupDates.checkup !== null && daysBetween(date, checkupDates.checkup) <= 3
-                  ? `${PRIMARY_BUTTON} w-full mt-5`
-                  : LINK
-              }
-              onClick={() => setView('summary')}
-            >
-              See check-up summary
-            </button>
-          )}
-
           <fieldset className={QUESTION}>
-            <legend className="p-0 text-cg-heading font-bold">Did you check the incision today?</legend>
+            <legend className="p-0 text-cg-body font-bold">Did you check the incision today?</legend>
             <div className="grid gap-3 mt-3">
               <label className={`${CHOICE} has-checked:border-success has-checked:bg-success-soft`}>
                 <input
@@ -564,11 +561,10 @@ export default function EducationGuide() {
             )}
           </fieldset>
 
-          <fieldset className={QUESTION}>
-            <legend className="sr-only">Dressing</legend>
-            <label className={`${CHOICE} has-checked:border-success has-checked:bg-success-soft`}>
+          <div className="mt-8 border-y border-line">
+            <label className={`${ROW} items-start`}>
               <input
-                className={`${CHOICE_INPUT} accent-success`}
+                className={`${CHOICE_INPUT} relative top-0.5 accent-success`}
                 type="checkbox"
                 checked={check.dressingChanged === true}
                 onChange={(e) => answer({ dressingChanged: e.target.checked })}
@@ -578,7 +574,36 @@ export default function EducationGuide() {
                 <span className={HINT}>Only if your care team told you to.</span>
               </span>
             </label>
-          </fieldset>
+          </div>
+
+          {/* Stands out from 3 days before the check-up. */}
+          {checkupDates && (
+            <button
+              type="button"
+              className={`${ROW} items-center justify-between border-0 border-b border-line text-left focus-ring ${
+                checkupSoon ? 'px-4 bg-primary-soft text-primary font-bold' : 'px-0 bg-transparent text-ink'
+              }`}
+              onClick={() => setView('summary')}
+            >
+              Check-up summary
+              <svg
+                aria-hidden="true"
+                className="flex-none text-primary"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          )}
+
+          <p className={NOTE}>Your answers stay on this phone. You can change them any time today.</p>
         </section>
 
         <div className={ACTIONS}>
@@ -801,7 +826,7 @@ export default function EducationGuide() {
             </button>
           </div>
           <div aria-live="polite">
-            <h1 className={`${TITLE} mt-2 ${title.length > 60 ? 'text-[26px] leading-8' : TITLE_SIZE}`}>{title}</h1>
+            <h1 className={`${TITLE} mt-2 ${title.length > 60 ? 'text-[26px] leading-8' : STEP_TITLE_SIZE}`}>{title}</h1>
             {detail && <p className="m-0 mt-2.5 text-[22px] leading-[30px]">{detail}</p>}
           </div>
           <p className={NOTE}>{disclaimer ?? "Follow your care team's instructions."}</p>
