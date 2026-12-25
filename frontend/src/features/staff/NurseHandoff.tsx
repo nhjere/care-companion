@@ -32,10 +32,9 @@ const COLUMN = 'w-full max-w-[560px] mx-auto px-6'
 
 // Primary button, used for "Make QR code" and the "Sign in" link.
 const BUTTON =
-  'inline-flex items-center justify-center min-h-12 w-full sm:w-auto px-6 py-0 ' +
+  'inline-flex items-center justify-center gap-2 min-h-12 w-full sm:w-auto px-6 py-0 ' +
   'border border-primary rounded-md bg-primary text-on-primary ' +
-  'font-sans text-st-body font-bold no-underline cursor-pointer focus-ring ' +
-  'disabled:bg-line disabled:border-line disabled:text-ink-muted disabled:cursor-progress'
+  'font-sans text-st-body font-bold no-underline cursor-pointer focus-ring press disabled:cursor-progress'
 
 // A message with an optional button under it, e.g. "Sign in to hand off guides."
 const MESSAGE = 'flex flex-col items-start gap-3'
@@ -169,7 +168,13 @@ export default function NurseHandoff() {
                   </svg>
                 </span>
               </label>
-              <button type="button" className={BUTTON} onClick={make} disabled={making}>
+              <button type="button" className={`${BUTTON} sm:min-w-[180px]`} onClick={make} disabled={making}>
+                {making && (
+                  <span
+                    aria-hidden="true"
+                    className="size-4 border-2 border-current border-t-transparent rounded-full motion-safe:animate-spin"
+                  />
+                )}
                 {making ? 'Making…' : 'Make QR code'}
               </button>
             </div>
@@ -177,7 +182,7 @@ export default function NurseHandoff() {
             {/* Always on the page, so screen readers announce the code when it appears. */}
             <section aria-live="polite">
               {handoff ? (
-                <div className="flex flex-col items-center p-6 border border-line rounded-md bg-surface-raised text-center">
+                <div className="flex flex-col items-center p-6 border border-line rounded-md bg-surface-raised text-center motion-safe:animate-fade-in">
                   {/* SVG built by our own backend (segno), not user input. */}
                   <div
                     className="w-80 max-w-full aspect-square [&_svg]:block [&_svg]:size-full"

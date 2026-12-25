@@ -262,11 +262,11 @@ const BAR_LINK =
 
 // A big tappable row with a radio or checkbox in it. The whole row shows the focus ring.
 const CHOICE =
-  'flex items-center gap-4 min-h-16 py-2.5 px-4 border border-line-strong rounded-md cursor-pointer ' +
+  'flex items-center gap-4 min-h-16 py-2.5 px-4 border border-line-strong rounded-md cursor-pointer press ' +
   'has-focus-visible:outline-3 has-focus-visible:outline-focus has-focus-visible:outline-offset-3'
 const CHOICE_INPUT = 'flex-none size-6 m-0 focus-ring'
 // A full-width row between thin lines, with no box around it.
-const ROW = 'flex gap-4 w-full min-h-16 py-4 cursor-pointer'
+const ROW = 'flex gap-4 w-full min-h-16 py-4 cursor-pointer press'
 const DATE_INPUT =
   'block box-border w-full min-h-16 mt-1 px-4 border border-line-strong rounded-md bg-white text-ink ' +
   'font-sans text-cg-body focus-ring'
@@ -276,7 +276,7 @@ const QUESTION = 'mt-8 mx-0 mb-0 p-0 border-0 min-w-0'
 // The bottom row, pinned to the bottom of the screen, and its buttons.
 const ACTIONS = 'sticky bottom-0 px-6 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] bg-white border-t border-line'
 const NAV = 'flex gap-3'
-const NAV_BUTTON = 'min-h-14 border border-primary rounded-md cursor-pointer focus-ring'
+const NAV_BUTTON = 'min-h-14 border border-primary rounded-md cursor-pointer focus-ring press'
 const PRIMARY_BUTTON = `${NAV_BUTTON} flex-1 bg-primary text-white text-cg-body font-bold`
 const SECONDARY_BUTTON = `${NAV_BUTTON} flex-1 bg-white text-primary text-cg-body`
 const BACK_BUTTON =
@@ -450,6 +450,10 @@ export default function EducationGuide() {
   const [daily, setDaily] = useState(() => ({ date: localDate(), check: loadDaily(code ?? '', localDate()) }))
   const [checkupDates, setCheckupDates] = useState(() => loadDates(code ?? ''))
   const [editingDates, setEditingDates] = useState(false)
+  // Set by a tap or swipe and cleared when its animation ends, so coming back to a
+  // screen doesn't play it again.
+  const [slide, setSlide] = useState<'next' | 'back' | null>(null)
+  const [revealing, setRevealing] = useState(false)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
@@ -548,17 +552,26 @@ export default function EducationGuide() {
                   type="radio"
                   name="incision"
                   checked={check.incision === 'off'}
-                  onChange={() => answer({ incision: 'off' })}
+                  onChange={() => {
+                    answer({ incision: 'off' })
+                    setRevealing(true)
+                  }}
                 />
                 <span>Something looks off</span>
               </label>
             </div>
             {check.incision === 'off' && (
-              <div className="mt-3" role="status">
-                <p className="m-0 text-st-body">Check the warning signs, and call the center if any of them match.</p>
-                <button type="button" className={`${SECONDARY_BUTTON} w-full mt-3`} onClick={() => setView('warnings')}>
-                  Check warning signs
-                </button>
+              <div
+                className={`grid ${revealing ? 'motion-safe:animate-reveal' : ''}`}
+                role="status"
+                onAnimationEnd={() => setRevealing(false)}
+              >
+                <div className={revealing ? 'motion-safe:animate-reveal-clip' : ''}>
+                  <p className="m-0 pt-3 text-st-body">Check the warning signs, and call the center if any of them match.</p>
+                  <button type="button" className={`${SECONDARY_BUTTON} w-full mt-3`} onClick={() => setView('warnings')}>
+                    Check warning signs
+                  </button>
+                </div>
               </div>
             )}
           </fieldset>
@@ -760,12 +773,16 @@ export default function EducationGuide() {
 
   // Before the first step and after the last one is Today, for guides that have it.
   const goBack = () => {
-    if (!isFirst) setStepIndex(index - 1)
-    else if (hasToday) setView('today')
+    if (!isFirst) {
+      setSlide('back')
+      setStepIndex(index - 1)
+    } else if (hasToday) setView('today')
   }
   const goNext = () => {
-    if (!isLast) setStepIndex(index + 1)
-    else setView(hasToday ? 'today' : 'warnings')
+    if (!isLast) {
+      setSlide('next')
+      setStepIndex(index + 1)
+    } else setView(hasToday ? 'today' : 'warnings')
   }
 
   // Swipe left for the next step, right for the one before. Mostly-vertical
@@ -828,8 +845,21 @@ export default function EducationGuide() {
             </button>
           </div>
           <div aria-live="polite">
-            <h1 className={`${TITLE} mt-2 ${title.length > 60 ? 'text-[26px] leading-8' : STEP_TITLE_SIZE}`}>{title}</h1>
-            {detail && <p className="m-0 mt-2.5 text-[22px] leading-[30px]">{detail}</p>}
+            {/* The key makes each step a new element, so its animation starts over. */}
+            <div
+              key={step.id}
+              className={
+                slide === 'next'
+                  ? 'motion-safe:animate-step-next'
+                  : slide === 'back'
+                    ? 'motion-safe:animate-step-back'
+                    : ''
+              }
+              onAnimationEnd={() => setSlide(null)}
+            >
+              <h1 className={`${TITLE} mt-2 ${title.length > 60 ? 'text-[26px] leading-8' : STEP_TITLE_SIZE}`}>{title}</h1>
+              {detail && <p className="m-0 mt-2.5 text-[22px] leading-[30px]">{detail}</p>}
+            </div>
           </div>
           <p className={NOTE}>{disclaimer ?? "Follow your care team's instructions."}</p>
         </section>

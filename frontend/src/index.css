@@ -63,6 +63,34 @@
      system's --space-1 ... --space-12. Tailwind's default is 0.25rem, which is
      only 4px when the root font size is 16px, and :root below sets it to 18px. */
   --spacing: 4px;
+
+  /* Motion: under 200ms, and only to show what just changed. Always use these with
+     motion-safe: (motion-safe:animate-fade-in), so people who turn on "reduce
+     motion" don't get them. Never on the emergency bar or the 911 panel. */
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-step-next: step-next 180ms ease-out;
+  --animate-step-back: step-back 180ms ease-out;
+  /* reveal opens a grid row from no height; reveal-clip goes on the grid's child and
+     hides its overflow only while it opens, so focus rings aren't cut off after. */
+  --animate-reveal: reveal 180ms ease-out;
+  --animate-reveal-clip: reveal-clip 180ms;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes step-next {
+    from { opacity: 0; transform: translateX(20px); }
+  }
+  @keyframes step-back {
+    from { opacity: 0; transform: translateX(-20px); }
+  }
+  @keyframes reveal {
+    from { opacity: 0; grid-template-rows: 0fr; }
+    to { grid-template-rows: 1fr; }
+  }
+  @keyframes reveal-clip {
+    from, to { overflow: hidden; min-height: 0; }
+  }
 }
 
 /* The keyboard focus ring every staff and caregiver screen uses (blue, 3px).
@@ -72,6 +100,13 @@
   &:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
+  }
+}
+
+/* Darkens a button or row while it's pressed. An overlay, so it works on any background color. */
+@utility press {
+  &:active:not(:disabled) {
+    background-image: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.1));
   }
 }
 
