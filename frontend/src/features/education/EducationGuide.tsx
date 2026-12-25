@@ -548,16 +548,18 @@ export default function EducationGuide() {
                   type="radio"
                   name="incision"
                   checked={check.incision === 'off'}
-                  onChange={() => {
-                    answer({ incision: 'off' })
-                    setView('warnings')
-                  }}
+                  onChange={() => answer({ incision: 'off' })}
                 />
                 <span>Something looks off</span>
               </label>
             </div>
             {check.incision === 'off' && (
-              <p className={HINT}>Check the warning signs, and call the center if any of them match.</p>
+              <div className="mt-3" role="status">
+                <p className="m-0 text-st-body">Check the warning signs, and call the center if any of them match.</p>
+                <button type="button" className={`${SECONDARY_BUTTON} w-full mt-3`} onClick={() => setView('warnings')}>
+                  Check warning signs
+                </button>
+              </div>
             )}
           </fieldset>
 
