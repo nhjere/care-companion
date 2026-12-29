@@ -5,6 +5,7 @@ import { daysBetween } from '../lib/checkup.ts'
 import type { CheckupDates } from '../lib/checkup.ts'
 import type { DailyCheck } from '../lib/dailyCheck.ts'
 import EmergencyBar from '../components/EmergencyBar.tsx'
+import UpdatedGuideNote from '../components/UpdatedGuideNote.tsx'
 import {
   ACTIONS, CHOICE, CHOICE_INPUT, CONTENT, HINT, NAV, NOTE, PAGE,
   PRIMARY_BUTTON, QUESTION, ROW, SECONDARY_BUTTON, TITLE, TITLE_SIZE,
@@ -13,10 +14,11 @@ import type { Guide, View } from '../types.ts'
 
 // The short daily check, with the check-up countdown above it. Incision guide only.
 export default function TodayScreen({
-  site, status, date, check, answer, checkupDates, editingDates, onEditDates, onSaveDates, setView,
+  site, status, updated, date, check, answer, checkupDates, editingDates, onEditDates, onSaveDates, setView,
 }: {
   site: Guide['site']
   status: CenterStatus
+  updated: boolean
   date: string
   check: DailyCheck
   answer: (change: DailyCheck) => void
@@ -34,6 +36,7 @@ export default function TodayScreen({
   return (
     <article className={PAGE}>
       <EmergencyBar site={site} status={status} />
+      {updated && <UpdatedGuideNote />}
       <section className={CONTENT}>
         <h1 className={`${TITLE} ${TITLE_SIZE}`}>Today's check</h1>
         {checkupDates && !editingDates ? (

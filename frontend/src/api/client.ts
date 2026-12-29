@@ -55,3 +55,17 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   }
   return response.json() as Promise<T>
 }
+
+// Sign staff out, then reload the page: with no session it shows "Sign in".
+// Django only logs out on a POST (a plain link would be a GET and get a 405),
+// and a POST needs the CSRF token. Not apiPost: logout answers with a redirect
+// to an HTML page, not JSON.
+export async function signOut(next: string): Promise<void> {
+  const response = await fetch('/api/auth/logout/', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'X-CSRFToken': await csrfToken() },
+  })
+  if (!response.ok) throw new ApiError(`Sign out failed: ${response.status}`, response.status)
+  window.location.assign(next)
+}

@@ -48,6 +48,8 @@ export type Guide = {
     after_hours_text: string
     hours: SiteHours[]
   }
+  // The approved version that replaced this one, or null if this is the newest.
+  newer_version: number | null
 }
 
 // today: the short daily check (incision guide only). steps: one step at a time.

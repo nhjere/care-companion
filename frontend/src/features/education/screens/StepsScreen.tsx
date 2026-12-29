@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { TouchEvent } from 'react'
 import type { CenterStatus } from '../lib/center.ts'
 import EmergencyBar from '../components/EmergencyBar.tsx'
+import UpdatedGuideNote from '../components/UpdatedGuideNote.tsx'
 import {
   ACTIONS, BACK_BUTTON, CONTENT, LINK, NAV, NOTE, PAGE, PRIMARY_BUTTON, STEP_TITLE_SIZE, TITLE,
 } from '../styles.ts'
@@ -75,6 +76,7 @@ export default function StepsScreen({ guide, status, hasToday, stepIndex, setSte
   return (
     <article className={PAGE}>
       <EmergencyBar site={site} status={status} />
+      {guide.newer_version !== null && <UpdatedGuideNote />}
 
       {/* Picture and instruction: swipe left or right here to change steps. */}
       <div className="flex-1 flex flex-col touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>

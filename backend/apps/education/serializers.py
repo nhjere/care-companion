@@ -21,10 +21,29 @@ class SiteContactSerializer(serializers.ModelSerializer):
 
 class GuideSerializer(serializers.ModelSerializer):
     site = SiteContactSerializer(read_only=True)
+    newer_version = serializers.SerializerMethodField()
 
     class Meta:
         model = CareTaskTemplate
-        fields = ["id", "title", "task_type", "version", "content", "site"]
+        fields = ["id", "title", "task_type", "version", "content", "site", "newer_version"]
+
+    def get_newer_version(self, obj):
+        """The approved version that replaced this one, or None if this is the newest.
+
+        Checks for a real newer approved version instead of trusting status == retired:
+        a guide retired by hand in the admin has nothing replacing it.
+        """
+        return (
+            CareTaskTemplate.objects.filter(
+                site_id=obj.site_id,
+                task_type=obj.task_type,
+                status=CareTaskTemplate.Status.APPROVED,
+                version__gt=obj.version,
+            )
+            .order_by("-version")
+            .values_list("version", flat=True)
+            .first()
+        )
 
 
 class GuideSummarySerializer(serializers.ModelSerializer):

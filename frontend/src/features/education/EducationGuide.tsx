@@ -100,6 +100,7 @@ export default function EducationGuide() {
       <TodayScreen
         site={site}
         status={status}
+        updated={guide.newer_version !== null}
         date={date}
         check={check}
         answer={answer}
