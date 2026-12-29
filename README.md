@@ -136,3 +136,10 @@ for anything long-lived.
 - No real patient data anywhere in this repo, including fixtures and eval samples.
 - Education mode stores no identifiers next to health data (no IPs or device IDs with usage counts).
 - Only discharge-instruction text is sent to the LLM, never patient data.
+
+### Known gaps
+
+- **Usage counts can be inflated.** `POST /api/education/g/<code>/events/` is public, so anyone
+  with a guide's code can push its counts up. Acceptable for the demo. Before a real pilot, add
+  DRF's built-in rate limit (`AnonRateThrottle`); note in the privacy notes that it holds the
+  visitor's IP address briefly in the cache (memory), never in the database.

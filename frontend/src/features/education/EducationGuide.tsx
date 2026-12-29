@@ -9,6 +9,7 @@ import { centerStatus, useNow } from './lib/center.ts'
 import { loadDates, saveDates } from './lib/checkup.ts'
 import { loadDaily, loadPlace, localDate, placeKey, saveDaily } from './lib/dailyCheck.ts'
 import type { DailyCheck } from './lib/dailyCheck.ts'
+import { countDailyCheck, countOpen } from './lib/usage.ts'
 import EmergencyBar from './components/EmergencyBar.tsx'
 import StepsScreen from './screens/StepsScreen.tsx'
 import { PAGE } from './styles.ts'
@@ -38,7 +39,10 @@ export default function EducationGuide() {
   useEffect(() => {
     if (!code) return
     apiGet<Guide>(`/education/g/${code}/`)
-      .then(setGuide)
+      .then((loaded) => {
+        setGuide(loaded)
+        void countOpen(code) // only once the guide really loaded, not on "Guide not found"
+      })
       .catch((e: Error) => setError(e.message))
   }, [code])
 
@@ -58,7 +62,7 @@ export default function EducationGuide() {
       <article className={PAGE}>
         <EmergencyBar />
         <div className="py-12 px-6 text-center">
-          <h1 className="m-0">Guide not found</h1>
+          <h1 className="m-0 pb-5">Guide not found</h1>
           <p className="m-0">Check the link or scan the QR code again. ({error})</p>
         </div>
       </article>
@@ -86,6 +90,9 @@ export default function EducationGuide() {
     const next = { ...check, ...change }
     setDaily({ date, check: next })
     saveDaily(code ?? '', date, next)
+    // "Did the check" means answered the incision question, the same rule the
+    // summary uses for "Checked N of M days". Only that fact is sent, not the answer.
+    if (code && next.incision !== undefined) void countDailyCheck(code, date)
   }
 
   if (current === 'today') {

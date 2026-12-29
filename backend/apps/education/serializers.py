@@ -37,3 +37,20 @@ class GuideSummarySerializer(serializers.ModelSerializer):
 
 class HandOffSerializer(serializers.Serializer):
     template_id = serializers.IntegerField()
+
+class GuideEventSerializer(serializers.Serializer):
+    """What a caregiver's phone may report: only these two event names, nothing else."""
+
+    event = serializers.ChoiceField(choices=["guide_opened", "log_saved"])
+
+
+class GuideUsageSerializer(serializers.ModelSerializer):
+    """One guide version's all-time totals for the staff usage page."""
+
+    qr_shown = serializers.IntegerField()
+    phones_opened = serializers.IntegerField()
+    daily_checks = serializers.IntegerField()
+
+    class Meta:
+        model = CareTaskTemplate
+        fields = ["id", "title", "task_type", "version", "status", "qr_shown", "phones_opened", "daily_checks"]

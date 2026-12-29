@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import '@fontsource/atkinson-hyperlegible/400.css'
 import '@fontsource/atkinson-hyperlegible/700.css'
 import { ApiError, apiGet, apiPost } from '../../api/client.ts'
+import StaffHeader from './StaffHeader.tsx'
+import type { Me } from './StaffHeader.tsx'
+import { BUTTON, COLUMN, MESSAGE, PAGE, signInUrl } from './styles.ts'
 
 // Nurse screen: pick an approved guide, make its QR code, the caregiver scans it.
 // Design: "Nurse: hand off a guide" on the Care guide design directions canvas.
 
-// GET /api/core/me/
-type Me = { name: string; role: string; site: string | null }
 // GET /api/education/guides/
 type GuideSummary = { id: number; title: string; task_type: string; version: number }
 // POST /api/education/handoffs/
@@ -17,27 +18,6 @@ type Load = | { state: 'loading' }
   | { state: 'signed-out' }
   | { state: 'error'; message: string }
   | { state: 'ready'; me: Me; guides: GuideSummary[] }
-
-// Where DRF's sign-in page sends the nurse back to afterwards.
-const SIGN_IN_URL = `/api/auth/login/?next=${encodeURIComponent('/staff')}`
-
-// Styles: Tailwind classes, using the design system tokens in src/index.css.
-// m-0 on each h1 and p: there's no Tailwind reset yet, so they still have the
-// browser's default margins.
-// Same rules as the caregiver guide: bold is for titles, labels and the main button;
-// spacing is 12px inside a group and 32px between groups.
-
-// The page column. The header uses it too, so its text lines up with the content.
-const COLUMN = 'w-full max-w-[560px] mx-auto px-6'
-
-// Primary button, used for "Make QR code" and the "Sign in" link.
-const BUTTON =
-  'inline-flex items-center justify-center gap-2 min-h-12 w-full sm:w-auto px-6 py-0 ' +
-  'border border-primary rounded-md bg-primary text-on-primary ' +
-  'font-sans text-st-body font-bold no-underline cursor-pointer focus-ring press disabled:cursor-progress'
-
-// A message with an optional button under it, e.g. "Sign in to hand off guides."
-const MESSAGE = 'flex flex-col items-start gap-3'
 
 export default function NurseHandoff() {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
@@ -90,18 +70,8 @@ export default function NurseHandoff() {
   const me = load.state === 'ready' ? load.me : null
 
   return (
-    <div className="flex flex-col min-h-dvh bg-surface text-ink font-sans text-st-body">
-      <header className="border-b border-line bg-surface-raised">
-        <div className={`${COLUMN} flex flex-wrap justify-between items-center gap-x-6 gap-y-1 py-4`}>
-          <span className="font-bold">Care Companion</span>
-          {me && (
-            <span className="text-st-small text-ink-muted">
-              {me.name}
-              {me.site && ` · ${me.site}`}
-            </span>
-          )}
-        </div>
-      </header>
+    <div className={PAGE}>
+      <StaffHeader me={me} />
 
       <main className={`${COLUMN} flex flex-col flex-1 gap-8 py-8`}>
         <div>
@@ -114,7 +84,7 @@ export default function NurseHandoff() {
         {load.state === 'signed-out' && (
           <section className={MESSAGE}>
             <p className="m-0">Sign in to hand off guides.</p>
-            <a className={BUTTON} href={SIGN_IN_URL}>
+            <a className={BUTTON} href={signInUrl('/staff')}>
               Sign in
             </a>
           </section>
